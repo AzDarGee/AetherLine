@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user profile in the system.",
+      "type": "object",
+      "required": ["email", "role", "createdAt"],
+      "properties": {
+        "email": { "type": "string", "description": "User's email address" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Contributor", "Viewer"] },
+        "deviceTokens": { "type": "array", "items": { "type": "string" }, "description": "Tokens for push notifications" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Tree": {
+      "title": "Tree",
+      "description": "The family tree container.",
+      "type": "object",
+      "required": ["name", "ownerId", "createdAt"],
+      "properties": {
+        "name": { "type": "string", "description": "Name of the family tree" },
+        "ownerId": { "type": "string", "description": "UID of the owner" },
+        "description": { "type": "string" },
+        "sharingControls": {
+          "type": "object",
+          "properties": {
+            "public": { "type": "boolean" },
+            "encryptedSharingSettings": { "type": "object", "description": "Keys or rules for encryption" }
+          }
+        },
+        "members": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of user IDs who have access"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Node": {
+      "title": "Node",
+      "description": "An individual family member in a tree, structured for React Flow.",
+      "type": "object",
+      "required": ["treeId", "firstName", "lastName"],
+      "properties": {
+        "treeId": { "type": "string", "description": "ID of the parent tree" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "deathDate": { "type": "string" },
+        "parents": { "type": "array", "items": { "type": "string" }, "description": "Array of node IDs representing parents" },
+        "spouses": { "type": "array", "items": { "type": "string" }, "description": "Array of node IDs representing spouses" },
+        "reactFlowPosition": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Media": {
+      "title": "Media",
+      "description": "High-res documents and photos linked to nodes.",
+      "type": "object",
+      "required": ["nodeId", "treeId", "url", "type"],
+      "properties": {
+        "nodeId": { "type": "string", "description": "The node this media belongs to" },
+        "treeId": { "type": "string", "description": "The tree ID for security checks" },
+        "url": { "type": "string" },
+        "type": { "type": "string", "enum": ["document", "photo"] },
+        "blurHash": { "type": "string", "description": "Placeholder for images" },
+        "isAIRestored": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles managed independently from Firebase Auth to maintain application state."
+    },
+    "/trees/{treeId}": {
+      "schema": { "$ref": "#/entities/Tree" },
+      "description": "The top-level family tree collection."
+    },
+    "/trees/{treeId}/nodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/Node" },
+      "description": "Subcollection under a tree for all family members (nodes) in the tree."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/Media" },
+      "description": "Media items uploaded for family tree nodes."
+    }
+  }
+}

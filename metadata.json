@@ -1,0 +1,8 @@
+{
+  "name": "AetherLine",
+  "description": "A stylish, real-time collaborative family tree builder and genealogy platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
